@@ -3738,3 +3738,141 @@ a:focus-visible {
     filter: none;
   }
 }
+
+
+/* Final quality pass: stable mobile viewport, accessible motion and theme controls. */
+html {
+  min-height: 100%;
+  scroll-padding-top: 18px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.settings-dialog,
+.welcome-dialog {
+  max-height: min(90vh, 850px);
+  max-height: min(90dvh, 850px);
+  overscroll-behavior: contain;
+}
+
+body[data-theme="light"] .topbar {
+  color: var(--text);
+}
+
+body[data-theme="light"] .bottom-nav {
+  border-color: var(--border);
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 8px 28px rgba(37, 53, 82, .09);
+}
+
+body[data-theme="light"] .nav-item {
+  color: #66748b;
+}
+
+body[data-theme="light"] .nav-item.active {
+  color: var(--accent);
+}
+
+body[data-theme="light"] .task-item {
+  border-color: var(--border);
+  background: rgba(248, 250, 255, .92);
+}
+
+body[data-theme="light"] .task-item.selected {
+  border-color: rgba(var(--accent-rgb), .34);
+  background: rgba(var(--accent-rgb), .055);
+}
+
+body[data-theme="light"] .task-check {
+  accent-color: var(--accent);
+}
+
+body[data-theme="light"] .small-icon-button {
+  color: #66748b;
+}
+
+body[data-theme="light"] .small-icon-button:hover {
+  border-color: var(--border);
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), .07);
+}
+
+@media (max-width: 620px) {
+  .app-shell {
+    width: calc(100% - 24px);
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .main-content {
+    padding-top: 28px;
+  }
+
+  .bottom-nav {
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+  }
+
+  .settings-dialog {
+    width: calc(100% - 20px);
+    padding: 20px 16px;
+  }
+
+  .chart-legend {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .timer-controls {
+    gap: 7px;
+  }
+
+  .primary-button {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+
+  .secondary-button {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+
+  .nav-item {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
