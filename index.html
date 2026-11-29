@@ -5,7 +5,10 @@
   <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
   <meta content="#070a12" name="theme-color"/>
   <meta content="StudyPulse" name="application-name"/>
-  <meta content="light dark" name="color-scheme"/>
+  <meta content="yes" name="mobile-web-app-capable"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+  <meta content="dark" name="color-scheme"/>
   <meta content="index, follow" name="robots"/>
   <meta content="StudyPulse is a free student focus timer and Pomodoro study tracker for exams. Plan tasks, take breathing breaks, and track your study progress right in your browser." name="description"/>
   <meta content="website" property="og:type"/>
@@ -68,7 +71,7 @@
    <header class="topbar">
     <a aria-label="StudyPulse home" class="brand" data-home="" href="#view-focus">
      <span aria-hidden="true" class="brand-mark">
-      <svg fill="none" viewbox="0 0 32 32">
+      <svg fill="none" viewBox="0 0 32 32">
        <path d="M16 3.5 27.5 10v12L16 28.5 4.5 22V10L16 3.5Z">
        </path>
        <path d="M16 9v14M9.5 12.8l13 6.4M22.5 12.8l-13 6.4">
@@ -97,7 +100,7 @@
       ?
      </button>
      <button aria-haspopup="dialog" aria-label="Open settings" class="icon-button" id="settings-button" title="Settings" type="button">
-      <svg aria-hidden="true" viewbox="0 0 24 24">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
        <path d="M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z">
        </path>
        <path d="m19.2 13.5 1.1.8-1.2 2.1-1.3-.5a7.6 7.6 0 0 1-1.5.9l-.2 1.4h-2.4l-.3-1.4a7.5 7.5 0 0 1-1.7 0l-.8 1.2-2.1-1.2.5-1.3a7.4 7.4 0 0 1-.9-1.5l-1.4-.2v-2.4l1.4-.3a7.5 7.5 0 0 1 0-1.7l-1.2-.8 1.2-2.1 1.3.5a7.6 7.6 0 0 1 1.5-.9l.2-1.4h2.4l.3 1.4a7.5 7.5 0 0 1 1.7 0l.8-1.2 2.1 1.2-.5 1.3a7.4 7.4 0 0 1 .9 1.5l1.4.2v2.4l-1.4.3a7.5 7.5 0 0 1 0 1.7Z">
@@ -146,14 +149,14 @@
        <div class="timer-stage">
         <div aria-hidden="true" class="timer-halo">
         </div>
-        <svg aria-label="Timer progress" class="timer-ring" role="img" viewbox="0 0 280 280">
+        <svg aria-label="Timer progress" class="timer-ring" role="img" viewBox="0 0 280 280">
          <defs>
-          <lineargradient id="ringGradient" x1="0" x2="1" y1="0" y2="1">
+          <linearGradient id="ringGradient" x1="0" x2="1" y1="0" y2="1">
            <stop offset="0%" stop-color="var(--accent)">
            </stop>
            <stop offset="100%" stop-color="var(--accent-2)">
            </stop>
-          </lineargradient>
+          </linearGradient>
          </defs>
          <circle class="ring-track" cx="140" cy="140" r="124">
          </circle>
@@ -174,7 +177,7 @@
        </div>
        <div aria-label="Timer controls" class="timer-controls">
         <button class="primary-button" id="start-button" type="button">
-         <svg aria-hidden="true" viewbox="0 0 24 24">
+         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="m9 6 10 6-10 6V6Z">
           </path>
          </svg>
@@ -183,7 +186,7 @@
          </span>
         </button>
         <button class="secondary-button" hidden="" id="pause-button" type="button">
-         <svg aria-hidden="true" viewbox="0 0 24 24">
+         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M8.5 6.5v11M15.5 6.5v11">
           </path>
          </svg>
@@ -192,7 +195,7 @@
          </span>
         </button>
         <button aria-label="Reset current timer" class="icon-button reset-button" id="reset-button" title="Reset timer" type="button">
-         <svg aria-hidden="true" viewbox="0 0 24 24">
+         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4.8 11a7.3 7.3 0 1 1 .5 4.1M4.8 5.8V11h5.1">
           </path>
          </svg>
@@ -221,7 +224,7 @@
        <section aria-labelledby="task-heading" class="task-card glass-card">
         <div class="section-heading">
          <div aria-hidden="true" class="section-icon task-icon">
-          <svg viewbox="0 0 24 24">
+          <svg viewBox="0 0 24 24">
            <path d="M7 5.5h10M7 10.5h10M7 15.5h6">
            </path>
            <path d="M4.5 5.5h.01M4.5 10.5h.01M4.5 15.5h.01">
@@ -248,7 +251,7 @@
         <div class="task-input-wrap">
          <input aria-label="Current focus note" autocomplete="off" id="task-input" maxlength="120" placeholder="Or add a quick focus note&hellip;" type="text"/>
          <button aria-label="Clear current task note" class="clear-task-button" id="clear-task-button" type="button">
-          <svg aria-hidden="true" viewbox="0 0 24 24">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
            <path d="m7 7 10 10M17 7 7 17">
            </path>
           </svg>
@@ -282,7 +285,7 @@
        <section aria-labelledby="progress-heading" class="progress-card glass-card">
         <div class="section-heading progress-heading-row">
          <div aria-hidden="true" class="section-icon progress-icon">
-          <svg viewbox="0 0 24 24">
+          <svg viewBox="0 0 24 24">
            <path d="M4.5 19V12M10 19V6M15.5 19v-9M21 19V4">
            </path>
           </svg>
@@ -428,7 +431,7 @@
      <section class="glass-card task-manager-card">
       <div class="section-heading">
        <div aria-hidden="true" class="section-icon task-icon">
-        <svg viewbox="0 0 24 24">
+        <svg viewBox="0 0 24 24">
          <path d="M12 5v14M5 12h14">
          </path>
         </svg>
@@ -632,7 +635,7 @@
    </main>
    <nav aria-label="Main navigation" class="bottom-nav">
     <button aria-current="page" class="nav-item active" data-nav="focus" type="button">
-     <svg aria-hidden="true" viewbox="0 0 24 24">
+     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M12 3.8 20 8v8l-8 4.2L4 16V8l8-4.2Z">
       </path>
       <path d="M12 8v8m-4-6 8 4">
@@ -643,7 +646,7 @@
      </span>
     </button>
     <button class="nav-item" data-nav="tasks" type="button">
-     <svg aria-hidden="true" viewbox="0 0 24 24">
+     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M8 5.5h11M8 10.5h11M8 15.5h7M4.5 5.5h.01M4.5 10.5h.01M4.5 15.5h.01">
       </path>
      </svg>
@@ -652,7 +655,7 @@
      </span>
     </button>
     <button class="nav-item" data-nav="progress" type="button">
-     <svg aria-hidden="true" viewbox="0 0 24 24">
+     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M4.5 18.5V12M10 18.5V6M15.5 18.5v-9M21 18.5V3.5">
       </path>
      </svg>
@@ -666,7 +669,7 @@
   <dialog aria-labelledby="settings-title" aria-describedby="settings-description" class="settings-dialog" id="settings-dialog">
    <div class="dialog-topline">
     <div aria-hidden="true" class="section-icon settings-icon">
-     <svg viewbox="0 0 24 24">
+     <svg viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="3">
       </circle>
       <path d="M19 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-1.6-2.8-1.9.7a7.4 7.4 0 0 0-2.6-1.5L14.2 3h-3.3l-.3 2.7A7.4 7.4 0 0 0 8 7.2l-1.9-.7-1.6 2.8L6.1 10.5a7.7 7.7 0 0 0 0 3l-1.6 1.2 1.6 2.8 1.9-.7a7.4 7.4 0 0 0 2.6 1.5l.3 2.7h3.3l.3-2.7a7.4 7.4 0 0 0 2.6-1.5l1.9.7 1.6-2.8z">
@@ -674,7 +677,7 @@
      </svg>
     </div>
     <button aria-label="Close settings" class="dialog-close icon-button" id="close-settings-button" type="button">
-     <svg aria-hidden="true" viewbox="0 0 24 24">
+     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="m7 7 10 10M17 7 7 17">
       </path>
      </svg>
@@ -805,7 +808,7 @@
     <h3 id="appearance-heading">
      Appearance &amp; accent
     </h3>
-    <div aria-label="Choose Light or Dark appearance" class="theme-options" role="radiogroup">
+    <div aria-label="Choose an appearance theme" class="theme-options" role="radiogroup">
      <label class="theme-option theme-light">
       <input name="theme" type="radio" value="light"/>
       <span class="theme-swatch">
@@ -858,7 +861,7 @@
     <div class="welcome-content">
      <div class="welcome-logo">
       <span aria-hidden="true" class="brand-mark">
-       <svg fill="none" viewbox="0 0 32 32">
+       <svg fill="none" viewBox="0 0 32 32">
         <path d="M16 3.5 27.5 10v12L16 28.5 4.5 22V10L16 3.5Z">
         </path>
         <path d="M16 9v14M9.5 12.8l13 6.4M22.5 12.8l-13 6.4">
