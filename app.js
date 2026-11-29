@@ -1,6 +1,6 @@
 'use strict';
 
-/* StudyPulse v1.1 â€” local-first focus cockpit. No backend or third-party JS. */
+/* StudyPulse v1.1 — local-first focus cockpit. No backend or third-party JS. */
 (() => {
   const KEYS = {
     state: 'focusdeck.v1.1.state',
@@ -46,6 +46,7 @@
   const startLabel = el.start.querySelector('span');
   const progressView = $('view-progress');
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 
   const storage = (() => {
     try { return window.localStorage; }
@@ -327,7 +328,7 @@
   }
 
   const saveFocusNoteDebounced = debounce(() => {
-    if (persist()) el.taskSaveStatus.textContent = storageAvailable ? 'Saved on this device' : 'Not saved â€” storage unavailable';
+    if (persist()) el.taskSaveStatus.textContent = storageAvailable ? 'Saved on this device' : 'Not saved — storage unavailable';
   }, 260);
   const savePreferencesDebounced = debounce(() => persist(), 260);
 
@@ -529,12 +530,12 @@
     el.sessionLength.textContent = `${Math.round(timer.durationSeconds / 60)} MIN ${timer.mode === 'break' ? 'BREAK' : 'SESSION'}`;
     el.timerHeading.textContent = timer.mode === 'break' ? 'RESET YOUR PACE' : 'TIME TO FOCUS';
     if (timer.status === 'running') { el.timerState.textContent = timer.mode === 'break' ? 'A quiet moment to reset' : 'You are in your focus session'; el.timerHint.textContent = timer.mode === 'break' ? 'Follow the circle. There is nothing to rush.' : 'Stay with one thing. You are doing fine.'; }
-    else if (timer.status === 'paused') { el.timerState.textContent = 'Paused â€” take your time'; el.timerHint.textContent = 'Pick up where you left off when you are ready.'; }
+    else if (timer.status === 'paused') { el.timerState.textContent = 'Paused — take your time'; el.timerHint.textContent = 'Pick up where you left off when you are ready.'; }
     else if (timer.status === 'completed') { el.timerState.textContent = 'A session well spent'; el.timerHint.textContent = 'You made space for focused work.'; }
     else { el.timerState.textContent = timer.mode === 'break' ? 'Break ready' : 'Ready when you are'; el.timerHint.textContent = 'Find a comfortable position and begin.'; }
     el.completionCard.hidden = timer.mode !== 'focus' || timer.status !== 'completed';
     el.breakBreathing.hidden = timer.mode !== 'break';
-    const nextTitle = `${formatClock(remaining)} Â· StudyPulse`;
+    const nextTitle = `${formatClock(remaining)} · StudyPulse`;
     if (nextTitle !== lastTimerTitle) { document.title = nextTitle; lastTimerTitle = nextTitle; }
     if (timer.mode === 'break') updateBreathingPhase(remaining);
   }
@@ -561,8 +562,8 @@
       const empty = document.createElement('li'); empty.className = 'empty-history'; empty.textContent = 'Your completed sessions will appear here.'; historyFragment.append(empty);
     } else todaySessions.slice(0, 8).forEach((session) => {
       const li = document.createElement('li'); li.className = 'history-row';
-      const check = document.createElement('span'); check.className = 'history-check'; check.setAttribute('aria-hidden', 'true'); check.textContent = 'âœ“';
-      const label = document.createElement('span'); label.className = 'history-row-label'; label.textContent = `${formatFocusDuration(session.durationSeconds)} Â· ${session.taskTitle || (session.kind === 'partial' ? 'Partial focus' : 'Focus session')}`;
+      const check = document.createElement('span'); check.className = 'history-check'; check.setAttribute('aria-hidden', 'true'); check.textContent = '✓';
+      const label = document.createElement('span'); label.className = 'history-row-label'; label.textContent = `${formatFocusDuration(session.durationSeconds)} · ${session.taskTitle || (session.kind === 'partial' ? 'Partial focus' : 'Focus session')}`;
       const time = document.createElement('time'); time.className = 'history-time'; time.dateTime = new Date(session.completedAt).toISOString(); time.textContent = formatTime(session.completedAt);
       li.append(check, label, time); historyFragment.append(li);
     });
@@ -582,7 +583,7 @@
   function renderFocusReminder() {
     const active = state.tasks.find((task) => task.id === state.activeTaskId && !task.done);
     el.taskReminder.textContent = active
-      ? `Linked task: ${active.title} Â· ${active.completedSessions}/${active.estimate} estimated sessions`
+      ? `Linked task: ${active.title} · ${active.completedSessions}/${active.estimate} estimated sessions`
       : state.taskNote
         ? `Your focus note: ${state.taskNote}`
         : `Keep it small. Your next focus session is ${state.preferences.focusDurationMinutes} minutes.`;
@@ -739,7 +740,7 @@
   function startTicker() {
     stopTicker();
     timerTick();
-    if (state.timer.status === 'running' && !document.hidden) ticker = window.setInterval(timerTick, 1000);
+    if (state.timer.status === 'running' && !document.hidden && ticker === null) ticker = window.setInterval(timerTick, 1000);
   }
   function startTimer() {
     unlockAudio();
@@ -769,7 +770,7 @@
     updateTimerUI();
     startTicker();
     updateAmbientGain();
-    if (timer.mode === 'focus') { announce('Focus session started', 520); toast('Focus session started. Youâ€™ve got this.', 'info'); }
+    if (timer.mode === 'focus') { announce('Focus session started', 520); toast('Focus session started. You’ve got this.', 'info'); }
     else toast('Break started. Follow your breathing.', 'info');
   }
 
@@ -797,6 +798,7 @@
     // mislabelling it as a partial reset if the click races the final tick.
     if (current.mode === 'focus' && current.status === 'running' && current.endAt && current.endAt <= now) {
       completeFocusSession(current.endAt);
+      return false;
     } else if (current.mode === 'focus' && (current.status === 'running' || current.status === 'paused')) {
       const elapsed = elapsedFocusSeconds(current, now);
       if (elapsed >= MIN_TRACKED_FOCUS_SECONDS && current.sessionId) {
@@ -822,9 +824,18 @@
 
   function beginBreak() {
     if (state.timer.mode === 'break' && state.timer.status === 'running') return;
+    // Resolve a just-expired focus session before considering a manual break.
+    let current = state.timer;
+    if (current.mode === 'focus' && current.status === 'running' && current.endAt && current.endAt <= Date.now()) {
+      completeFocusSession(current.endAt);
+      current = state.timer;
+      // Automatic break has already started as part of session completion.
+      if (current.mode === 'break' && current.status === 'running') return;
+      // If another tab won a storage race, do not overwrite its state.
+      if (current.mode !== 'focus' || current.status !== 'completed') return;
+    }
     // If a break is started manually during an active focus timer, save the
     // legitimate elapsed portion before switching modes.
-    const current = state.timer;
     let partialRecord = { added: false, streakAdvanced: false, seconds: 0 };
     if (current.mode === 'focus' && (current.status === 'running' || current.status === 'paused')) {
       const elapsed = elapsedFocusSeconds(current);
@@ -858,7 +869,7 @@
   }
 
   // ---------- Task manager ----------
-  function emptyState(title, description, symbol = 'âœ§') {
+  function emptyState(title, description, symbol = '✧') {
     const box = document.createElement('div'); box.className = 'task-empty';
     const icon = document.createElement('span'); icon.className = 'empty-symbol'; icon.textContent = symbol;
     const strong = document.createElement('strong'); strong.textContent = title;
@@ -873,7 +884,7 @@
     if (!completed) {
       const check = document.createElement('input'); check.type = 'checkbox'; check.className = 'task-check'; check.checked = task.done; check.setAttribute('aria-label', `Mark ${task.title} complete`); check.dataset.action = 'complete-task'; check.dataset.id = task.id; article.append(check);
     } else {
-      const mark = document.createElement('span'); mark.className = 'history-check'; mark.textContent = 'âœ“'; article.append(mark);
+      const mark = document.createElement('span'); mark.className = 'history-check'; mark.textContent = '✓'; article.append(mark);
     }
     const main = document.createElement('div'); main.className = 'task-item-main';
     const title = document.createElement('span'); title.className = 'task-item-title'; title.textContent = task.title;
@@ -887,10 +898,10 @@
     article.append(main);
     const actions = document.createElement('div'); actions.className = 'task-item-actions';
     if (!completed) {
-      const link = document.createElement('button'); link.type = 'button'; link.className = 'small-icon-button'; link.dataset.action = 'select-task'; link.dataset.id = task.id; link.setAttribute('aria-label', `Focus on ${task.title}`); link.title = 'Link to focus timer'; link.textContent = state.activeTaskId === task.id ? 'âœ“' : 'â—Ž'; actions.append(link);
-      actions.append(iconButton(`Edit ${task.title}`, 'edit-task', task.id, 'âœŽ'));
-      actions.append(iconButton(`Delete ${task.title}`, 'delete-task', task.id, 'Ã—', 'danger'));
-    } else actions.append(iconButton(`Delete ${task.title}`, 'delete-task', task.id, 'Ã—', 'danger'));
+      const link = document.createElement('button'); link.type = 'button'; link.className = 'small-icon-button'; link.dataset.action = 'select-task'; link.dataset.id = task.id; link.setAttribute('aria-label', `Focus on ${task.title}`); link.title = 'Link to focus timer'; link.textContent = state.activeTaskId === task.id ? '✓' : '○'; actions.append(link);
+      actions.append(iconButton(`Edit ${task.title}`, 'edit-task', task.id, '✎'));
+      actions.append(iconButton(`Delete ${task.title}`, 'delete-task', task.id, '×', 'danger'));
+    } else actions.append(iconButton(`Delete ${task.title}`, 'delete-task', task.id, '×', 'danger'));
     article.append(actions); return article;
   }
   function renderTasks() {
@@ -899,9 +910,9 @@
     el.activeTaskCount.textContent = active.length; el.completedTaskCount.textContent = completed.length;
     const activeFragment = document.createDocumentFragment();
     const completedFragment = document.createDocumentFragment();
-    if (!active.length) activeFragment.append(emptyState('A clear space to begin', 'Add a small task above. You can link it to a focus session when you are ready.', 'ï¼‹'));
+    if (!active.length) activeFragment.append(emptyState('A clear space to begin', 'Add a small task above. You can link it to a focus session when you are ready.', '+'));
     else active.forEach((task) => activeFragment.append(createTaskCard(task)));
-    if (!completed.length) completedFragment.append(emptyState('Nothing completed yet', 'Finished tasks will settle here. Progress can be quiet and still count.', 'âœ“'));
+    if (!completed.length) completedFragment.append(emptyState('Nothing completed yet', 'Finished tasks will settle here. Progress can be quiet and still count.', '✓'));
     else completed.forEach((task) => completedFragment.append(createTaskCard(task, true)));
     el.activeTaskList.replaceChildren(activeFragment);
     el.completedTaskList.replaceChildren(completedFragment);
@@ -922,7 +933,7 @@
     if (!persist()) return;
     resetTaskForm(); renderTasks(); toast(message, 'success');
   }
-  function selectTask(id) { const task = state.tasks.find((item) => item.id === id && !item.done); if (!task) return; state.activeTaskId = id; if (!persist()) return; renderTasks(); renderStats(); toast(`â€œ${task.title}â€ linked to your timer.`, 'success'); }
+  function selectTask(id) { const task = state.tasks.find((item) => item.id === id && !item.done); if (!task) return; state.activeTaskId = id; if (!persist()) return; renderTasks(); renderStats(); toast(`“${task.title}” linked to your timer.`, 'success'); }
   function completeTask(id) { const task = state.tasks.find((item) => item.id === id); if (!task) return; task.done = true; if (state.activeTaskId === id) state.activeTaskId = null; if (!persist()) return; renderTasks(); toast('Task marked complete.', 'success'); }
   function editTask(id) { const task = state.tasks.find((item) => item.id === id); if (!task) return; editTaskId = id; el.newTaskTitle.value = task.title; el.taskEstimate.value = task.estimate; el.taskPriority.value = task.priority; el.taskFormTitle.textContent = 'Edit task'; el.saveTaskButton.textContent = 'Update task'; el.cancelEdit.hidden = false; el.newTaskTitle.focus(); el.taskForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function deleteTask(id) { const task = state.tasks.find((item) => item.id === id); if (!task) return; state.tasks = state.tasks.filter((item) => item.id !== id); if (state.activeTaskId === id) state.activeTaskId = null; if (!persist()) return; renderTasks(); toast('Task deleted.', 'info'); }
@@ -945,7 +956,7 @@
     drawChart();
     if (!state.sessions.length) el.analyticsInsight.textContent = 'Your focus history will appear here after your first completed session.';
     else {
-      const latest = state.sessions[0]; const activeTask = latest.taskTitle ? ` on â€œ${latest.taskTitle}â€` : '';
+      const latest = state.sessions[0]; const activeTask = latest.taskTitle ? ` on “${latest.taskTitle}”` : '';
       const entryType = latest.kind === 'partial' ? 'recorded focus time' : 'completed focus session';
       el.analyticsInsight.textContent = `Your latest ${entryType} was ${formatFocusDuration(latest.durationSeconds)}${activeTask}. Small, repeatable sessions build momentum.`;
     }
@@ -1039,7 +1050,8 @@
   function applyTheme() {
     const theme = state.preferences.theme;
     document.body.dataset.theme = theme;
-    if (themeColorMeta) themeColorMeta.content = theme === 'light' ? '#f6f8fc' : '#070a12';
+    if (themeColorMeta) themeColorMeta.content = theme === 'light' ? '#f3f6fc' : '#070a12';
+    if (colorSchemeMeta) colorSchemeMeta.content = theme === 'light' ? 'light' : 'dark';
     scheduleChartDraw();
   }
   function renderSettings() {
@@ -1150,6 +1162,7 @@
   }
   function closeWelcome() { markOnboarded(); if (el.welcomeDialog.open && typeof el.welcomeDialog.close === 'function') el.welcomeDialog.close(); else el.welcomeDialog.removeAttribute('open'); }
   el.welcomeStart.addEventListener('click', () => { unlockAudio(); closeWelcome(); toast('Welcome to your quiet space.', 'success'); });
+  el.welcomeDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeWelcome(); });
   el.helpButton.addEventListener('click', () => showWelcome(true));
 
   // ---------- Existing focus note and UI events ----------
@@ -1158,13 +1171,13 @@
     state.taskNote = text(el.taskInput.value, 120);
     if (!persist()) return;
     renderFocusTask();
-    el.taskSaveStatus.textContent = storageAvailable ? 'Saved on this device' : 'Not saved â€” storage unavailable';
+    el.taskSaveStatus.textContent = storageAvailable ? 'Saved on this device' : 'Not saved — storage unavailable';
     if (showToast) toast('Task locked in!', 'success');
   }
   el.taskInput.addEventListener('input', () => {
     state.taskNote = el.taskInput.value.slice(0, 120);
     el.taskCount.textContent = `${el.taskInput.value.length}/120`;
-    el.taskSaveStatus.textContent = 'Savingâ€¦';
+    el.taskSaveStatus.textContent = 'Saving…';
     renderFocusReminder();
     saveFocusNoteDebounced();
   });
@@ -1177,7 +1190,7 @@
   el.activeTaskSelect.addEventListener('change', () => {
     const id = el.activeTaskSelect.value || null; state.activeTaskId = id;
     if (!persist()) return;
-    renderTasks(); const task = state.tasks.find((item) => item.id === id); if (task) toast(`â€œ${task.title}â€ linked to your timer.`, 'success');
+    renderTasks(); const task = state.tasks.find((item) => item.id === id); if (task) toast(`“${task.title}” linked to your timer.`, 'success');
   });
   el.start.addEventListener('click', startTimer); el.pause.addEventListener('click', pauseTimer); el.reset.addEventListener('click', resetTimer); el.anotherSession.addEventListener('click', () => { if (resetTimer()) startTimer(); });
   el.startBreak.addEventListener('click', beginBreak); el.skipBreak.addEventListener('click', skipBreak);
