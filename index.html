@@ -1,13 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="default">
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
   <meta content="#070a12" name="theme-color"/>
   <meta content="StudyPulse" name="application-name"/>
-  <meta content="yes" name="mobile-web-app-capable"/>
-  <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
   <meta content="dark" name="color-scheme"/>
   <meta content="index, follow" name="robots"/>
   <meta content="StudyPulse is a free student focus timer and Pomodoro study tracker for exams. Plan tasks, take breathing breaks, and track your study progress right in your browser." name="description"/>
@@ -158,9 +155,9 @@
            </stop>
           </linearGradient>
          </defs>
-         <circle class="ring-track" cx="140" cy="140" r="124">
+         <circle class="ring-track" cx="140" cy="140" pathLength="100" r="124">
          </circle>
-         <circle class="ring-progress" cx="140" cy="140" id="timer-progress" r="124">
+         <circle class="ring-progress" cx="140" cy="140" id="timer-progress" pathLength="100" r="124">
          </circle>
         </svg>
         <div class="timer-center">
@@ -808,7 +805,7 @@
     <h3 id="appearance-heading">
      Appearance &amp; accent
     </h3>
-    <div aria-label="Choose an appearance theme" class="theme-options" role="radiogroup">
+    <div aria-label="Choose Light or Dark appearance" class="theme-options" role="radiogroup">
      <label class="theme-option theme-light">
       <input name="theme" type="radio" value="light"/>
       <span class="theme-swatch">
