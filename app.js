@@ -12,7 +12,6 @@
   const MAX_FOCUS_SECONDS = 24 * 60 * 60;
   const MAX_BREAK_SECONDS = 180 * 60;
   const MIN_TRACKED_FOCUS_SECONDS = 5;
-  const CIRCUMFERENCE = 2 * Math.PI * 124;
   const MAX_SESSIONS = 2000;
   const $ = (id) => document.getElementById(id);
   const viewPanels = Array.from(document.querySelectorAll('.view-panel'));
@@ -512,7 +511,7 @@
 
   // ---------- Focus timer / session lifecycle ----------
   function stopTicker() { if (ticker !== null) { clearInterval(ticker); ticker = null; } }
-  el.timerProgress.style.strokeDasharray = String(CIRCUMFERENCE);
+  el.timerProgress.style.strokeDasharray = '100';
   let lastTimerTitle = document.title;
 
   function updateTimerUI() {
@@ -522,8 +521,9 @@
     el.timerDisplay.textContent = formatClock(remaining);
     el.timerDisplay.setAttribute('aria-label', `${Math.floor(remaining / 60)} minutes and ${remaining % 60} seconds remaining`);
     const progress = timer.durationSeconds ? 1 - remaining / timer.durationSeconds : 0;
-    el.timerProgress.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, progress))));
+    el.timerProgress.style.strokeDashoffset = String(100 * (1 - Math.max(0, Math.min(1, progress))));
     const running = timer.status === 'running';
+    el.timerProgress.closest('.timer-card')?.classList.toggle('is-running', running);
     el.start.hidden = running; el.pause.hidden = !running;
     startLabel.textContent = timer.status === 'paused' ? 'Resume' : timer.mode === 'break' ? 'Start break' : 'Start focus';
     el.modeLabel.textContent = timer.mode === 'break' ? 'BREATHING BREAK' : 'FOCUS MODE';
@@ -798,6 +798,7 @@
     // mislabelling it as a partial reset if the click races the final tick.
     if (current.mode === 'focus' && current.status === 'running' && current.endAt && current.endAt <= now) {
       completeFocusSession(current.endAt);
+      // Completion owns the timer now; do not overwrite its completed state or auto-break.
       return false;
     } else if (current.mode === 'focus' && (current.status === 'running' || current.status === 'paused')) {
       const elapsed = elapsedFocusSeconds(current, now);
@@ -824,18 +825,9 @@
 
   function beginBreak() {
     if (state.timer.mode === 'break' && state.timer.status === 'running') return;
-    // Resolve a just-expired focus session before considering a manual break.
-    let current = state.timer;
-    if (current.mode === 'focus' && current.status === 'running' && current.endAt && current.endAt <= Date.now()) {
-      completeFocusSession(current.endAt);
-      current = state.timer;
-      // Automatic break has already started as part of session completion.
-      if (current.mode === 'break' && current.status === 'running') return;
-      // If another tab won a storage race, do not overwrite its state.
-      if (current.mode !== 'focus' || current.status !== 'completed') return;
-    }
     // If a break is started manually during an active focus timer, save the
     // legitimate elapsed portion before switching modes.
+    const current = state.timer;
     let partialRecord = { added: false, streakAdvanced: false, seconds: 0 };
     if (current.mode === 'focus' && (current.status === 'running' || current.status === 'paused')) {
       const elapsed = elapsedFocusSeconds(current);
@@ -1049,6 +1041,7 @@
   // ---------- Preferences, themes and ambient controls ----------
   function applyTheme() {
     const theme = state.preferences.theme;
+    document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
     if (themeColorMeta) themeColorMeta.content = theme === 'light' ? '#f3f6fc' : '#070a12';
     if (colorSchemeMeta) colorSchemeMeta.content = theme === 'light' ? 'light' : 'dark';
